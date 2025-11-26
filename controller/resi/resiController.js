@@ -1,5 +1,16 @@
 const XLSX = require('xlsx');
-const { sequelize, models: { modelUser,modelResi, modelTransaksi } } = require("../../model/index.js");
+const { sequelize, models: { modelUser, modelResi, modelTransaksi } } = require("../../model/index.js");
+
+const fs = require('fs');
+const path = require('path');
+const checkExcel = require("../../config/checkExcel.js")
+const listHeader = require("../../config/listHeader.js")
+
+// pastikan folder logs exist
+const logDir = path.join(__dirname, "../../logs");
+if (!fs.existsSync(logDir)) {
+    fs.mkdirSync(logDir, { recursive: true });
+}
 
 module.exports = {
     uploadExcel: async (req, res) => {
@@ -17,6 +28,56 @@ module.exports = {
             const wb = XLSX.readFile(req.file.path);
             const sheet = wb.Sheets[wb.SheetNames[0]];
             const rows = XLSX.utils.sheet_to_json(sheet);
+            const rawRows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+
+            let headerRow;
+
+            const isRow1EmptyOrInvalid =
+                !Array.isArray(rawRows[0]) ||  
+                rawRows[0].every(col => !col || String(col).trim() === ""); 
+
+            if (isRow1EmptyOrInvalid) {
+                // pakai baris 2
+                headerRow = Array.isArray(rawRows[1]) ? rawRows[1] : null;
+            } else {
+                // pakai baris 1
+                headerRow = rawRows[0];
+            }
+
+            console.log("HEADER:", headerRow);
+
+            // console.log("HEADER:", headerRow);
+
+            const header = checkExcel(headerRow, listHeader);
+            // console.log(JSON.stringify(header.matchheaders, null, 2));
+
+            // console.log("\n💡 Kurir yang Paling Cocok:");
+            // console.log(`Kurir: **${header.bestCourier}**`);
+            // console.log(`Persentase Kecocokan: **${header.maxPercentage}%**`);
+
+            const time = new Date();
+            const timestamp = time.toISOString().replace(/[:.]/g, "-");
+
+            // Nama file log unik
+            const logFilePath = path.join(logDir, `upload_${timestamp}.txt`);
+
+            // Isi log
+            const logContent =
+                `=== LOG UPLOAD EXCEL ===
+Tanggal Upload : ${time.toLocaleString()}
+User ID        : ${req.user?.id}
+Nama File      : ${req.file.originalname}
+expedisi       : ${JSON.stringify(header.matchheaders, null, 2)} - **${header.bestCourier}** -  **${header.maxPercentage}%**
+
+HEADER EXCEL:
+${JSON.stringify(headerRow, null, 2)}
+
+Jumlah Baris Data (tidak termasuk header): ${rows.length}
+
+===========================
+`;
+
+            fs.writeFileSync(logFilePath, logContent);
 
             for (const [i, row] of rows.entries()) {
                 const line = i + 2; // header = row 1

@@ -1,0 +1,50 @@
+=== LOG UPLOAD EXCEL ===
+Tanggal Upload : 26/11/2025, 20.53.20
+User ID        : 1
+Nama File      : MENGANTAR SICEPAT DOWNLOAD ALL STATUS + RESI (1-29 APRIL 2025).xlsx
+expedisi       : undefined - **JNE** -  **100%**
+
+HEADER EXCEL:
+[
+  "Order ID",
+  "Tracking ID",
+  "Customer Name",
+  "Customer Phone Number",
+  "Customer Address",
+  "Province",
+  "Subdistrict",
+  "City",
+  "ZIP Code",
+  "Weight",
+  "COD",
+  "Product Value",
+  "Goods Description",
+  "Quantity",
+  "Delivery Instruction",
+  "Sender Name",
+  "Sender Phone Number",
+  "Create Date",
+  "Last Update",
+  "Last Status",
+  "Last POD Status",
+  "Shipping Fee",
+  "Shipping Discount",
+  "COD Fee (Inc VAT)",
+  "Estimated Pricing",
+  "Origin Code",
+  "Destination Code",
+  "Assignee",
+  "Remark 1",
+  "Remark 2",
+  "Remark 3",
+  "Net Income",
+  "Return Fee",
+  "District",
+  "Estimated Delivery Date",
+  "Last Undelivered",
+  "Last Undelivered Date"
+]
+
+Jumlah Baris Data (tidak termasuk header): 5
+
+===========================
